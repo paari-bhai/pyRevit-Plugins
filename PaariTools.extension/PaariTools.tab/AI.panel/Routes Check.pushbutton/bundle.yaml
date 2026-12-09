@@ -1,0 +1,7 @@
+title: Routes Check
+tooltip: >-
+  Checks that pyRevit Routes, the local web API the PaariTools AI bridge will
+  use, is switched on and working in this Revit. Shows the Revit, .NET and
+  pyRevit versions and opens the PaariTools status page in your browser.
+  Read-only: nothing in the model changes.
+author: paari-bhai
