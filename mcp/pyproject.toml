@@ -1,0 +1,8 @@
+[project]
+name = "paaritools-revit-mcp"
+version = "0.2.0"
+description = "MCP server that lets Claude read the open Revit model through PaariTools (pyRevit Routes)"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.3,<3",
+]
