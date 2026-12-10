@@ -70,3 +70,23 @@ level. Views are ranked by weight, with concrete suggestions for the heaviest on
 - Exporting sheets from linked models.
 - Scheduled / unattended exports.
 - Printing through a PDF printer driver (native export is used instead).
+
+## AI bridge (PaariTools → AI), work in progress
+
+The plan is an MCP server so Claude Desktop or Claude Code on this PC can read and,
+with your approval in Revit, work on the open model. It goes through pyRevit Routes,
+pyRevit's built-in local web API. Targets Revit 2023, 2024 and 2025.
+
+**Phase 1 (now): check that Routes works.** Read-only; nothing in the model changes.
+
+1. In Revit: **pyRevit tab → Settings → Routes → turn on Routes Server**, save, and reload
+   pyRevit. Keep the Python engine on IronPython 2.7 (Routes fails under IronPython 3).
+2. Click **PaariTools → AI → Routes Check**. It lists the Revit, .NET and pyRevit versions,
+   the port for this Revit, and opens `http://localhost:48884/paaritools/status` in your
+   browser. A page of JSON with `"ok": true` means it works.
+3. Optional, from a command prompt in the repo folder (any Python 3.8+):
+   `python mcp\check_routes.py`. It finds every Revit with Routes on and prints one line each.
+   With two Revit versions open, the second one uses the next port (48885).
+
+Endpoints so far: `GET /paaritools/ping` (answers without Revit) and
+`GET /paaritools/status` (runs on Revit's main thread).
