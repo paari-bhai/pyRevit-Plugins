@@ -1,0 +1,7 @@
+title: Connect Claude
+tooltip: >-
+  Shows the exact settings to connect Claude Desktop or Claude Code on this PC
+  to Revit, with your folder paths filled in, and copies the Claude Desktop
+  config to the clipboard. Shift+click makes a new pairing token, which
+  disconnects any Claude already connected.
+author: paari-bhai

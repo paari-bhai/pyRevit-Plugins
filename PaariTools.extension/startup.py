@@ -2,8 +2,10 @@
 """PaariTools startup: registers the read-only PaariTools Routes API.
 
 Endpoints (when pyRevit Settings > Routes > Routes Server is on):
-  GET http://localhost:48884/paaritools/ping    answers from the server thread
-  GET http://localhost:48884/paaritools/status  answers from Revit's main thread
+  GET  http://localhost:48884/paaritools/ping           answers from the server thread
+  GET  http://localhost:48884/paaritools/status         answers from Revit's main thread
+  POST http://localhost:48884/paaritools/tool/<name>    MCP tools, JSON body
+       {"token": "<from %APPDATA%\\PaariTools\\mcp-token.txt>", "args": {...}}
 
 Any failure here is logged and ignored so the ribbon tools always load.
 """
@@ -16,9 +18,10 @@ if os.path.isdir(_LIB) and _LIB not in sys.path:
 
 try:
     from pyrevit import routes
-    from paarimcp import info
+    from paarimcp import info, bridge
 
     api = routes.API(info.API_NAME)
+    bridge.ensure_token()
 
     # No uiapp/doc argument: pyRevit answers this without waiting for Revit.
     @api.route("/ping", methods=["GET"])
@@ -31,6 +34,12 @@ try:
     @api.route("/status/", methods=["GET"])
     def paaritools_status(uiapp):
         return info.status(uiapp)
+
+    # pyRevit reads the argument names, so they must stay exactly request, uiapp, tool.
+    @api.route("/tool/<tool>", methods=["POST"])
+    def paaritools_tool(request, uiapp, tool):
+        status, payload = bridge.handle(request, uiapp, tool)
+        return routes.make_response(data=payload, status=status)
 
 except Exception as _ex:
     try:

@@ -71,22 +71,28 @@ level. Views are ranked by weight, with concrete suggestions for the heaviest on
 - Scheduled / unattended exports.
 - Printing through a PDF printer driver (native export is used instead).
 
-## AI bridge (PaariTools → AI), work in progress
+## AI bridge (PaariTools → AI)
 
-The plan is an MCP server so Claude Desktop or Claude Code on this PC can read and,
-with your approval in Revit, work on the open model. It goes through pyRevit Routes,
-pyRevit's built-in local web API. Targets Revit 2023, 2024 and 2025.
+Lets Claude Desktop or Claude Code on this PC read the open Revit model through pyRevit
+Routes, pyRevit's built-in local web API. Targets Revit 2023, 2024 and 2025.
+**All tools are read-only for now**; nothing in the model can change.
 
-**Phase 1 (now): check that Routes works.** Read-only; nothing in the model changes.
+**Set up (once)**
 
-1. In Revit: **pyRevit tab → Settings → Routes → turn on Routes Server**, save, and reload
-   pyRevit. Keep the Python engine on IronPython 2.7 (Routes fails under IronPython 3).
-2. Click **PaariTools → AI → Routes Check**. It lists the Revit, .NET and pyRevit versions,
-   the port for this Revit, and opens `http://localhost:48884/paaritools/status` in your
-   browser. A page of JSON with `"ok": true` means it works.
-3. Optional, from a command prompt in the repo folder (any Python 3.8+):
-   `python mcp\check_routes.py`. It finds every Revit with Routes on and prints one line each.
-   With two Revit versions open, the second one uses the next port (48885).
+1. `git pull`, then reload pyRevit.
+2. In Revit: **pyRevit tab → Settings → Routes → turn on Routes Server**, save, reload.
+   Keep the Python engine on IronPython 2.7 (Routes fails under IronPython 3).
+   **PaariTools → AI → Routes Check** confirms it works.
+3. Click **PaariTools → AI → Connect Claude**. It shows the exact Claude Desktop config and
+   Claude Code command with your paths filled in, and copies the Desktop config to the
+   clipboard. Details and troubleshooting: [mcp/README.md](mcp/README.md).
 
-Endpoints so far: `GET /paaritools/ping` (answers without Revit) and
-`GET /paaritools/status` (runs on Revit's main thread).
+**What Claude can do so far:** list Revits and switch between them, Revit status, model
+info, sheets, views, print sets, the current selection, element parameters, Model Health
+scan, slow-sheet report, warnings grouped by type, and Revit links.
+
+**Safety:** Claude reaches Revit only through localhost on this PC, every call needs the pairing token in
+`%APPDATA%\PaariTools\mcp-token.txt`, and every call is logged to
+`%APPDATA%\PaariTools\mcp-log.csv`. Shift+click **Connect Claude** to make a new token,
+which disconnects any Claude already connected. Connect Claude warns if pyRevit's Routes
+host is set to listen beyond this PC.
